@@ -50,7 +50,7 @@
 }
 
 .hero-main-logo {
-  width: min(470px, 72vw);
+  width: min(360px, 58vw);
   height: auto;
   position: relative;
   z-index: 2;
@@ -336,7 +336,6 @@
   transform: translateX(6px);
 }
 
-.side-button:hover .side-icon,
 .quick-links button:hover span,
 .title-initial {
   box-shadow:
@@ -351,14 +350,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  color: #07101c;
+  color: color-mix(in srgb, var(--home-accent) 84%, #ffffff);
   font-family: var(--font-icon);
   font-size: 1.58rem;
   line-height: 0;
   padding-top: 2px;
-  background: color-mix(in srgb, var(--home-accent) 72%, #d7e0d6);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  background: transparent;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--home-accent) 42%, transparent);
 }
 
 .home-panel {
@@ -398,7 +396,6 @@
 .featured-monster::before,
 .monster-page::before,
 .weapon-tree article::before,
-.firebase-ready::before,
 .game-info-card::before {
   content: '';
   position: absolute;
@@ -677,38 +674,45 @@
   position: relative;
   overflow: hidden;
   min-height: 100%;
-  color: #111720;
-  background: color-mix(in srgb, var(--home-bg) 18%, #d9d9d9);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 7px;
+  color: #f6f7fb;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--home-accent) 8%, transparent), transparent 34%),
+    color-mix(in srgb, var(--home-bg) 72%, rgba(4, 8, 15, 0.92));
+  border: 1px solid color-mix(in srgb, var(--home-accent) 28%, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.36),
-    0 0 0 1px color-mix(in srgb, var(--home-accent) 36%, transparent) inset;
+    0 28px 70px rgba(0, 0, 0, 0.42),
+    0 0 34px color-mix(in srgb, var(--home-accent) 10%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--home-accent) 18%, transparent) inset;
   transition:
     background 600ms ease,
     box-shadow 600ms ease;
 }
 
 .game-info-card::before {
-  border-color: color-mix(in srgb, var(--home-bg) 28%, rgba(255, 255, 255, 0.18));
+  border-color: color-mix(in srgb, var(--home-accent) 22%, rgba(255, 255, 255, 0.12));
 }
 
 .game-info-card h2 {
   margin: 0;
-  padding: 16px 14px 10px;
-  color: color-mix(in srgb, var(--home-bg) 68%, #10151c);
-  background: color-mix(in srgb, var(--home-bg) 18%, #d9d9d9);
+  padding: 18px 16px 12px;
+  color: #ffffff;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--home-accent) 14%, transparent), transparent),
+    rgba(255, 255, 255, 0.035);
   font-family: var(--font-title);
   font-size: clamp(1.05rem, 1.45vw, 1.38rem);
   line-height: 1;
   text-transform: uppercase;
+  text-shadow: 0 10px 24px rgba(0, 0, 0, 0.46);
 }
 
 .game-cover {
   display: grid;
   place-items: center;
   padding: 0;
-  background: color-mix(in srgb, var(--home-bg) 18%, #d9d9d9);
+  background: rgba(255, 255, 255, 0.04);
+  border-block: 1px solid color-mix(in srgb, var(--home-accent) 18%, rgba(255, 255, 255, 0.08));
 }
 
 .game-cover img {
@@ -720,10 +724,11 @@
 }
 
 .game-specs {
-  margin: 0 12px 16px;
+  margin: 12px 14px 16px;
   display: grid;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--home-bg) 34%, rgba(21, 26, 32, 0.16));
+  border: 1px solid color-mix(in srgb, var(--home-accent) 20%, rgba(255, 255, 255, 0.08));
+  border-radius: 6px;
   font-size: 0.76rem;
   line-height: 1.22;
 }
@@ -731,7 +736,7 @@
 .game-specs div {
   display: grid;
   grid-template-columns: minmax(86px, 0.95fr) minmax(130px, 1.95fr);
-  border-top: 1px solid color-mix(in srgb, var(--home-bg) 30%, rgba(21, 26, 32, 0.12));
+  border-top: 1px solid color-mix(in srgb, var(--home-accent) 14%, rgba(255, 255, 255, 0.08));
 }
 
 .game-specs div:first-child {
@@ -747,15 +752,15 @@
 .game-specs dt {
   display: flex;
   align-items: center;
-  color: color-mix(in srgb, var(--home-bg) 70%, #10151c);
-  background: color-mix(in srgb, var(--home-bg) 12%, rgba(255, 255, 255, 0.2));
-  border-right: 1px solid color-mix(in srgb, var(--home-bg) 30%, rgba(21, 26, 32, 0.12));
+  color: color-mix(in srgb, var(--home-accent) 82%, #ffffff);
+  background: rgba(255, 255, 255, 0.055);
+  border-right: 1px solid color-mix(in srgb, var(--home-accent) 14%, rgba(255, 255, 255, 0.08));
   font-weight: 700;
 }
 
 .game-specs dd {
-  color: color-mix(in srgb, var(--home-bg) 70%, #10151c);
-  background: color-mix(in srgb, var(--home-accent) 8%, rgba(255, 255, 255, 0.12));
+  color: rgba(246, 247, 251, 0.84);
+  background: rgba(3, 7, 14, 0.26);
   font-weight: 700;
 }
 
@@ -844,6 +849,15 @@
   gap: 10px;
 }
 
+.database-toolbar {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(460px, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+}
+
 .mode-badge {
   width: fit-content;
   display: inline-flex;
@@ -871,8 +885,7 @@
 .featured-monster h2,
 .modal-heading h2,
 .monster-page h2,
-.weapon-tree h2,
-.firebase-ready h2 {
+.weapon-tree h2 {
   margin: 0;
   color: #fff;
   font-family: var(--font-title);
@@ -942,8 +955,7 @@
 .filter-panel,
 .featured-monster,
 .monster-page,
-.weapon-tree article,
-.firebase-ready {
+.weapon-tree article {
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -993,11 +1005,11 @@
   height: 42px;
   display: grid;
   place-items: center;
-  color: #07101c;
-  background: var(--home-accent);
+  color: var(--home-accent);
+  background: transparent;
   font-family: var(--font-icon);
   font-size: 1.65rem;
-  box-shadow: 0 0 20px color-mix(in srgb, var(--home-accent) 28%, transparent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--home-accent) 44%, transparent);
 }
 
 .category-card h3,
@@ -1120,8 +1132,7 @@
 }
 
 .monster-page,
-.weapon-tree,
-.firebase-ready {
+.weapon-tree {
   margin-top: 28px;
 }
 
@@ -1349,8 +1360,7 @@
   border-left: 2px solid var(--home-accent);
 }
 
-.weapon-tree h2,
-.firebase-ready h2 {
+.weapon-tree h2 {
   margin-bottom: 18px;
 }
 
@@ -1374,44 +1384,92 @@
   border-left: 2px solid var(--home-accent);
 }
 
-.firebase-ready {
-  padding: 22px;
-}
-
-.firebase-ready div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.firebase-ready code {
-  padding: 8px 10px;
-  color: #07101c;
-  background: var(--home-accent);
-}
-
 .site-footer {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: 40px 24px;
-  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 42px clamp(24px, 5vw, 70px);
   background:
-    linear-gradient(
-      color-mix(in srgb, var(--home-bg) 86%, #000000),
-      color-mix(in srgb, var(--home-bg) 94%, #000000)
-    ),
-    var(--home-image) center / cover;
+    linear-gradient(90deg, rgba(3, 7, 14, 0.96), rgba(3, 7, 14, 0.82) 46%, rgba(3, 7, 14, 0.94)),
+    var(--home-image) var(--home-position) / cover;
+  border-top: 1px solid color-mix(in srgb, var(--home-accent) 28%, rgba(255, 255, 255, 0.12));
   transition: background 900ms ease;
 }
 
-.site-footer img {
-  width: 180px;
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--home-accent) 16%, transparent), transparent),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 120px);
+  opacity: 0.42;
+}
+
+.footer-inner {
+  width: min(1280px, 100%);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(260px, 420px) 1fr auto;
+  align-items: center;
+  gap: clamp(24px, 4vw, 58px);
+}
+
+.footer-brand {
+  display: grid;
+  gap: 12px;
+}
+
+.footer-brand img {
+  width: min(230px, 100%);
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.54));
+}
+
+.footer-brand p,
+.footer-meta span {
+  margin: 0;
+  color: rgba(246, 247, 251, 0.72);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+}
+
+.footer-nav a {
+  color: color-mix(in srgb, var(--home-accent) 76%, #ffffff);
+  font-family: var(--font-title);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.footer-nav a:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.footer-meta {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  text-align: right;
 }
 
 /* League-inspired editorial treatment for the wiki sections. */
 .wiki-workspace {
-  padding-top: 112px;
+  padding-top: 190px;
   background:
     linear-gradient(
       180deg,
@@ -1461,25 +1519,57 @@
   margin-top: 10px;
   border: 1px solid color-mix(in srgb, var(--home-accent) 36%, rgba(255, 255, 255, 0.1));
   background: rgba(4, 7, 14, 0.66);
-  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .mode-toggle button {
   min-width: 112px;
   border: 0;
   background: transparent;
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .mode-toggle .is-active {
   background: linear-gradient(135deg, var(--home-accent), color-mix(in srgb, var(--home-accent) 62%, #7b5d2f));
 }
 
+.wiki-workspace[data-mode='all'] .mode-toggle .is-active {
+  color: #101015;
+  background:
+    linear-gradient(135deg, #f0d5c7, #d8bd7a 48%, #99c8e8);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.24) inset,
+    0 0 26px rgba(216, 189, 122, 0.24);
+}
+
+.wiki-workspace[data-mode='base-game'] .mode-toggle .is-active {
+  color: #07100c;
+  background:
+    linear-gradient(135deg, #d7e8c2, #b8833f);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22) inset,
+    0 0 26px rgba(184, 131, 63, 0.22);
+}
+
+.wiki-workspace[data-mode='iceborne'] .mode-toggle .is-active {
+  color: #07101c;
+  background:
+    linear-gradient(135deg, #ffffff, #d9efff 44%, #8bb4ff);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.3) inset,
+    0 0 30px rgba(139, 180, 255, 0.32);
+}
+
 .search-panel {
   width: min(920px, 100%);
-  margin: 0 auto;
-  padding: 18px 20px;
+  min-height: 52px;
+  margin: 0;
+  padding: 4px;
   border-color: color-mix(in srgb, var(--home-accent) 42%, rgba(255, 255, 255, 0.12));
-  clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  clip-path: none;
 }
 
 .category-grid {
@@ -1489,7 +1579,8 @@
 
 .category-card {
   min-height: 235px;
-  align-content: end;
+  grid-template-rows: 72px minmax(58px, auto) 1fr;
+  align-content: start;
   padding: 18px;
   background:
     linear-gradient(to top, rgba(3, 6, 12, 0.96), rgba(3, 6, 12, 0.26)),
@@ -1513,16 +1604,37 @@
 .category-card span {
   width: 54px;
   height: 54px;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--home-accent) 78%, #ffffff);
+  font-family: var(--font-icon);
   font-size: 2rem;
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  position: relative;
+  top: auto;
+  left: auto;
+  clip-path: none;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--home-accent) 44%, transparent);
+  transition:
+    color 180ms ease,
+    text-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.category-card:hover span,
+.category-card.is-active span {
+  color: #ffffff;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--home-accent) 58%, transparent);
+  transform: translateY(-2px);
 }
 
 .category-card h3 {
+  align-self: start;
   font-size: 1.35rem;
   letter-spacing: 0.04em;
+}
+
+.category-card p {
+  align-self: start;
 }
 
 .database-layout {
@@ -1565,6 +1677,7 @@
   min-height: 330px;
   grid-template-columns: minmax(0, 640px);
   padding: 42px;
+  border-radius: 8px;
   background:
     radial-gradient(circle at 82% 48%, color-mix(in srgb, var(--home-accent) 12%, transparent), transparent 30%),
     linear-gradient(90deg, rgba(3, 6, 12, 0.98), rgba(3, 6, 12, 0.72) 38%, rgba(3, 6, 12, 0.18) 78%),
@@ -1635,8 +1748,7 @@
   padding-top: 18px;
 }
 
-.weapon-tree h2,
-.firebase-ready h2 {
+.weapon-tree h2 {
   text-align: center;
 }
 
@@ -1650,17 +1762,6 @@
     linear-gradient(to top, rgba(3, 6, 12, 0.94), rgba(3, 6, 12, 0.58)),
     color-mix(in srgb, var(--home-bg) 74%, rgba(7, 13, 25, 0.78));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
-}
-
-.firebase-ready {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--home-accent) 10%, transparent), transparent),
-    color-mix(in srgb, var(--home-bg) 82%, rgba(7, 13, 25, 0.86));
-  text-align: center;
-}
-
-.firebase-ready div {
-  justify-content: center;
 }
 
 .site-footer {
@@ -1787,6 +1888,17 @@
 
   .quick-links button {
     grid-template-columns: 1fr;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .footer-meta {
+    justify-items: center;
+    text-align: center;
   }
 }
 

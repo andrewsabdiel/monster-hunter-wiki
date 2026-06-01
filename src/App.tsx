@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  Search,
-} from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search } from 'lucide-react'
 import './App.css'
 
 type Slide = {
@@ -103,7 +97,6 @@ const wikiContents = [
   { label: 'Search & Categories', href: '#general' },
   { label: 'Large Monsters', href: '#general' },
   { label: 'Weapon Trees', href: '#general' },
-  { label: 'Firebase Data', href: '#database' },
 ]
 
 const categories = [
@@ -284,22 +277,11 @@ const databaseThemes: Record<
     bg: '#0e1828',
     image: '/assets/backgrounds/bg_1.jpg',
     featuredMonsterName: 'Shrieking Legiana',
-    featuredImage: '/assets/backgrounds/bg_1.jpg',
+    featuredImage: '/assets/backgrounds/bg_5',
     featuredSummary:
       'Iceborne mode shifts the archive toward Master Rank hunts, frozen biomes and expansion gear.',
   },
 }
-
-const firebaseCollections = [
-  'monsters',
-  'weapons',
-  'armorSets',
-  'armorPieces',
-  'materials',
-  'quests',
-  'locations',
-  'guides',
-]
 
 function App() {
   const [activeSlide, setActiveSlide] = useState(0)
@@ -420,7 +402,7 @@ function App() {
     <main className="site">
       {isLoading && (
         <div className="loading-screen" aria-label="Loading">
-          <img src="/assets/brand/mhw_logo.png" alt="" />
+          <img src="/assets/brand/mhw_world_logo.png" alt="" />
           <span>Loading Hunter Notes</span>
         </div>
       )}
@@ -442,7 +424,7 @@ function App() {
 
         <div className="hero-vignette" />
 
-        <img className="hero-main-logo" src="/assets/brand/mhw_logo.png" alt="Monster Hunter World" />
+        <img className="hero-main-logo" src="/assets/brand/mhw_world_logo.png" alt="Monster Hunter World" />
 
         <nav className="hero-nav" aria-label="Primary navigation">
           {navItems.map((item) => (
@@ -467,7 +449,7 @@ function App() {
         </a>
 
         <aside className="sidebar" aria-label="Wiki sections">
-          <img className="sidebar-logo" src="/assets/brand/mhw_logo.png" alt="Monster Hunter World" />
+          <img className="sidebar-logo" src="/assets/brand/mhw_world_logo.png" alt="Monster Hunter World" />
 
           <form className="sidebar-search" role="search" onSubmit={handleSidebarSearch}>
             <Search size={17} aria-hidden="true" />
@@ -523,7 +505,7 @@ function App() {
                 ))}
               </div>
 
-              <img className="slide-game-logo" src="/assets/brand/mhw_logo.png" alt="Monster Hunter World" />
+              <img className="slide-game-logo" src="/assets/brand/mhw_world_logo.png" alt="Monster Hunter World" />
 
               <button type="button" className="slide-arrow right" onClick={() => goToSlide(1)}>
                 <ChevronRight size={34} />
@@ -680,6 +662,19 @@ function App() {
               <p>{databaseTheme.eyebrow}</p>
               <h2>Hunter Database</h2>
             </div>
+          </header>
+
+          <div className="database-toolbar">
+            <div className="search-panel">
+              <Search size={20} />
+              <input
+                type="search"
+                placeholder="Search monsters, weapons, armor, materials or quests"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+
             <div className="database-controls">
               <span className="mode-badge">{databaseTheme.badge}</span>
               <div className="mode-toggle" aria-label="Content mode">
@@ -695,16 +690,6 @@ function App() {
                 ))}
               </div>
             </div>
-          </header>
-
-          <div className="search-panel">
-            <Search size={20} />
-            <input
-              type="search"
-              placeholder="Search monsters, weapons, armor, materials or quests"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
           </div>
 
           <div className="category-grid" aria-label="Wiki categories">
@@ -754,21 +739,29 @@ function App() {
             </div>
           </button>
 
-
-          <section className="firebase-ready" id="database">
-            <h2>Firebase Collections</h2>
-            <div>
-              {firebaseCollections.map((collection) => (
-                <code key={collection}>{collection}</code>
-              ))}
-            </div>
-          </section>
         </div>
       </section>
 
       <footer className="site-footer" style={homeStyle}>
-        <img src="/assets/brand/mhw_logo.png" alt="Monster Hunter World" />
-        <p>Fan wiki prototype. Monster Hunter belongs to Capcom. Built for structured research.</p>
+        <div className="footer-inner">
+          <div className="footer-brand">
+            <img src="/assets/brand/mhw_world_logo.png" alt="Monster Hunter World" />
+            <p>Fan wiki prototype built for structured research, fast lookup and hunt preparation.</p>
+          </div>
+
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <a href="#hero">Hero</a>
+            <a href="#home">Home</a>
+            <a href="#general">Database</a>
+            <a href="#general">Monsters</a>
+            <a href="#general">Equipment</a>
+          </nav>
+
+          <div className="footer-meta">
+            <span>Research Commission Archive</span>
+            <span>Monster Hunter belongs to Capcom.</span>
+          </div>
+        </div>
       </footer>
 
       {databasePanel && (
