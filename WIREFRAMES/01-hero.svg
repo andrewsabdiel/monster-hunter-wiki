@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#101827"/>
+  <rect x="0" y="0" width="1440" height="900" fill="#26364f"/>
+  <path d="M0 0h1440v900H0z" fill="#000" opacity=".32"/>
+  <rect x="455" y="300" width="530" height="210" rx="8" fill="#d9d9d9" opacity=".9"/>
+  <text x="720" y="410" text-anchor="middle" font-size="42" font-family="Georgia" fill="#111">GAME LOGO</text>
+  <g font-family="Georgia" font-size="18" fill="#fff">
+    <text x="386" y="805">HOME</text>
+    <text x="474" y="805">GENERAL</text>
+    <text x="585" y="805">CHARACTER</text>
+    <text x="720" y="805">WORLD</text>
+    <text x="820" y="805">EQUIPMENTS</text>
+    <text x="970" y="805">GUIDES</text>
+    <text x="1080" y="805">MEDIAS</text>
+  </g>
+  <path d="M720 835l-14-14h28z" fill="#fff" opacity=".7"/>
+  <text x="40" y="50" font-size="22" font-family="Arial" fill="#fff">01 HERO</text>
+  <text x="40" y="82" font-size="16" font-family="Arial" fill="#cbd5e1">Full screen slideshow background + centered logo + bottom nav</text>
+</svg>

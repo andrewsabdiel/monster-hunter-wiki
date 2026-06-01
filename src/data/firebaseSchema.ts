@@ -1,0 +1,51 @@
+export const firebaseCollections = {
+  monsters: {
+    name: 'Rathalos',
+    kind: 'Flying Wyvern',
+    element: 'Fire',
+    habitats: ['Ancient Forest'],
+    expansion: 'Base Game',
+    weaknesses: {
+      fire: 0,
+      water: 1,
+      thunder: 2,
+      ice: 1,
+      dragon: 3,
+    },
+    drops: ['Rathalos Scale+', 'Rathalos Plate', 'Inferno Sac'],
+    quests: ['A Fiery Throne Atop the Forest'],
+  },
+  weapons: {
+    name: 'Rathalos Glinsword',
+    type: 'Great Sword',
+    rarity: 6,
+    attack: 864,
+    affinity: 0,
+    element: 'Fire',
+    treePath: ['Buster Sword', 'Rathalos Blade', 'Rathalos Glinsword'],
+  },
+  armorSets: {
+    name: 'Rathalos Alpha',
+    rank: 'High Rank',
+    pieces: ['helm', 'mail', 'braces', 'coil', 'greaves'],
+    setBonus: 'Critical Element',
+  },
+  materials: {
+    name: 'Rathalos Plate',
+    rarity: 5,
+    sources: ['Rathalos carve', 'Rathalos reward'],
+    usedIn: ['Rathalos armor', 'Rathalos weapons'],
+  },
+  quests: {
+    name: 'A Fiery Throne Atop the Forest',
+    type: 'Assigned',
+    rank: 'High Rank',
+    targetMonsterIds: ['rathalos'],
+    locationId: 'ancient-forest',
+  },
+  locations: {
+    name: 'Ancient Forest',
+    camps: ['Southwest Camp', 'Northeast Camp', 'Ancient Forest Camp'],
+    monsters: ['Rathalos', 'Rathian', 'Anjanath'],
+  },
+}

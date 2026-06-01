@@ -1,0 +1,80 @@
+@font-face {
+  font-family: 'Optimus';
+  src:
+    local('Optimus'),
+    local('OptimusPrinceps'),
+    local('OptimusPrincepsSemiBold'),
+    local('Optimus Princeps SemiBold');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MonsterHunter';
+  src:
+    local('MonsterHunter'),
+    local('Monster Hunter');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-title: 'Optimus', Georgia, 'Times New Roman', serif;
+  --font-icon: 'MonsterHunter', 'Optimus', Georgia, serif;
+  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+  color: #f4f7fb;
+  background: #070b14;
+  font-family: var(--font-body);
+  font-synthesis: none;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-title);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #070b14;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  color: #06101e;
+  background: #d9efff;
+}
