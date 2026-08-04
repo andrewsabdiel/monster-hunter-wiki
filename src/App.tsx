@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Search,
+} from 'lucide-react'
 import './App.css'
+import { HunterIcon, type HunterIconName } from './components/HunterIcon'
+import { monsterKinds, monsters, type ContentMode, type Monster } from './data/monsters'
+import { PrototypeLab } from './prototypes/PrototypeLab'
 
 type Slide = {
   title: string
@@ -13,21 +23,6 @@ type Slide = {
   summary: string
 }
 
-type Monster = {
-  name: string
-  kind: string
-  element: string
-  habitat: string
-  rank: string
-  expansion: 'Base Game' | 'Iceborne'
-  icon: string
-  rarity: number
-  weaknesses: Record<string, number>
-  drops: string[]
-  quests: string[]
-  notes: string[]
-}
-
 type Weapon = {
   name: string
   type: string
@@ -36,7 +31,13 @@ type Weapon = {
   path: string[]
 }
 
-type ContentMode = 'All' | 'Base Game' | 'Iceborne'
+const getMonsterVisualStyle = (monster: Monster) =>
+  ({
+    '--monster-scene-image': `url("${monster.scene}")`,
+    '--monster-scene-position': monster.scenePosition,
+    '--monster-render-scale': monster.renderScale,
+    '--monster-render-scale-hover': monster.renderScale + 0.045,
+  }) as CSSProperties
 
 const slides: Slide[] = [
   {
@@ -81,120 +82,109 @@ const slides: Slide[] = [
   },
 ]
 
-const navItems = ['Home', 'General', 'Character', 'World', 'Equipments', 'Guides', 'Medias']
+const navItems = [
+  { label: 'Home', href: '#home' },
+  { label: 'Database', href: '#general' },
+  { label: 'Monsters', href: '#monsters' },
+  { label: 'Equipment', href: '#reference' },
+  { label: 'Guides', href: '#reference' },
+  { label: 'Hunt Planner', href: '#prototypes' },
+  { label: 'Sources', href: '#sources' },
+]
 
-const sideMenu = [
-  { label: 'World', initial: 'W' },
-  { label: 'General', initial: 'G' },
-  { label: 'Character', initial: 'C' },
-  { label: 'Equipment', initial: 'E' },
-  { label: 'Guides', initial: 'G' },
-  { label: 'Media', initial: 'M' },
+const persistentNavItems = [
+  { label: 'Overview', href: '#home', section: 'home' },
+  { label: 'Database', href: '#general', section: 'general' },
+  { label: 'Monsters', href: '#monsters', section: 'monsters' },
+  { label: 'Equipment', href: '#reference', section: 'reference' },
+  { label: 'Planner', href: '#prototypes', section: 'prototypes' },
+]
+
+const sideMenu: Array<{ label: string; icon: HunterIconName; href: string }> = [
+  { label: 'World', icon: 'world', href: '#reference' },
+  { label: 'Database', icon: 'database', href: '#general' },
+  { label: 'Monsters', icon: 'monster', href: '#monsters' },
+  { label: 'Equipment', icon: 'weapon', href: '#reference' },
+  { label: 'Guides', icon: 'guide', href: '#reference' },
+  { label: 'Planner', icon: 'planner', href: '#prototypes' },
 ]
 
 const wikiContents = [
   { label: 'Overview', href: '#home' },
   { label: 'Search & Categories', href: '#general' },
-  { label: 'Large Monsters', href: '#general' },
-  { label: 'Weapon Trees', href: '#general' },
+  { label: 'Large Monsters', href: '#monsters' },
+  { label: 'Equipment & Guides', href: '#reference' },
+  { label: 'Hunt Planner', href: '#prototypes' },
 ]
 
-const categories = [
-  ['Monsters', 'Large monsters, elder dragons, rewards and weaknesses.'],
-  ['Weapons', 'Trees, attack values, affinity, sharpness and crafting routes.'],
-  ['Armor', 'Sets, pieces, skills, slots, resistances and bonuses.'],
-  ['Items', 'Consumables, materials, ores, bones and gathering sources.'],
-  ['Quests', 'Assigned, optional, event, arena and special assignments.'],
-  ['Maps', 'Biomes, camps, gathering points and monster territories.'],
-  ['Guides', 'Progression routes, farming plans and build recommendations.'],
+const categories: Array<[string, string, HunterIconName]> = [
+  ['Monsters', 'Large monsters, elder dragons, rewards and weaknesses.', 'monster'],
+  ['Weapons', 'Trees, attack values, affinity, sharpness and crafting routes.', 'weapon'],
+  ['Armor', 'Sets, pieces, skills, slots, resistances and bonuses.', 'armor'],
+  ['Items', 'Consumables, materials, ores, bones and gathering sources.', 'item'],
+  ['Quests', 'Assigned, optional, event, arena and special assignments.', 'quest'],
+  ['Maps', 'Biomes, camps, gathering points and monster territories.', 'map'],
+  ['Guides', 'Progression routes, farming plans and build recommendations.', 'guide'],
 ]
 
-const monsters: Monster[] = [
-  {
-    name: 'Rathalos',
-    kind: 'Flying Wyvern',
-    element: 'Fire',
-    habitat: 'Ancient Forest',
-    rank: 'High Rank',
-    expansion: 'Base Game',
-    icon: '/assets/monsters/rathalos.webp',
-    rarity: 6,
-    weaknesses: { Fire: 0, Water: 1, Thunder: 2, Ice: 1, Dragon: 3 },
-    drops: ['Rathalos Scale+', 'Rathalos Plate', 'Inferno Sac'],
-    quests: ['A Fiery Throne Atop the Forest', 'Redefining the Power Couple'],
-    notes: ['Flash pods punish flight windows.', 'Break wings to reduce aerial pressure.'],
+const referenceCollections: Record<
+  string,
+  { eyebrow: string; summary: string; entries: Array<[string, string]> }
+> = {
+  Armor: {
+    eyebrow: 'Equipment workshop',
+    summary: 'Use rank, skills, slots and resistances together. Defense alone is rarely the best reason to choose a set.',
+    entries: [
+      ['Low Rank', 'Prioritize useful skills and cheap upgrades while the story replaces gear quickly.'],
+      ['High Rank', 'Build around set bonuses, decoration slots and the damage type of the next target.'],
+      ['Master Rank', 'Upgrade defense aggressively and use mixed sets to reach key skill breakpoints.'],
+      ['Layered Armor', 'Keep appearance independent from combat stats once layered sets become available.'],
+    ],
   },
-  {
-    name: 'Nergigante',
-    kind: 'Elder Dragon',
-    element: 'Raw',
-    habitat: "Elder's Recess",
-    rank: 'High Rank',
-    expansion: 'Base Game',
-    icon: '/assets/monsters/nergigante.webp',
-    rarity: 7,
-    weaknesses: { Fire: 1, Water: 1, Thunder: 3, Ice: 1, Dragon: 2 },
-    drops: ['Nergigante Talon', 'Nergigante Regrowth Plate', 'Nergigante Gem'],
-    quests: ['A Wound and a Thirst', 'The Heralds of Destruction Cry'],
-    notes: ['Attack white spikes before they harden.', 'Dive bomb follows black spike growth.'],
+  Items: {
+    eyebrow: 'Field pouch',
+    summary: 'A reliable loadout handles healing, status recovery, control tools and the monster-specific counter.',
+    entries: [
+      ['Recovery', 'Potions, Max Potions, Astera Jerky and status-clearing items cover different emergencies.'],
+      ['Control', 'Traps, tranq bombs, flash pods and sonic bombs only work in the right matchup and state.'],
+      ['Buffs', 'Demondrug, Armorskin, seeds and powders can support both solo and multiplayer hunts.'],
+      ['Crafting', 'Use the radial menu with crafting ingredients to restock high-value items during a quest.'],
+    ],
   },
-  {
-    name: 'Legiana',
-    kind: 'Flying Wyvern',
-    element: 'Ice',
-    habitat: 'Coral Highlands',
-    rank: 'High Rank',
-    expansion: 'Base Game',
-    icon: '/assets/monsters/legiana.webp',
-    rarity: 5,
-    weaknesses: { Fire: 3, Water: 1, Thunder: 2, Ice: 0, Dragon: 1 },
-    drops: ['Legiana Scale+', 'Legiana Claw+', 'Frost Sac'],
-    quests: ['Legiana: Embodiment of Elegance', 'White Monster for a White Coat'],
-    notes: ['Nullberries counter iceblight.', 'Aim for wings during hover attacks.'],
+  Quests: {
+    eyebrow: 'Quest board',
+    summary: 'Quest type changes rewards, unlocks and time pressure; investigations are usually the efficient farming route.',
+    entries: [
+      ['Assigned', 'Main progression quests unlock new ranks, locales, systems and story encounters.'],
+      ['Optional', 'Complete requests and special objectives to unlock tools, canteen ingredients and upgrades.'],
+      ['Investigations', 'Use reward boxes and target conditions to farm specific monster materials efficiently.'],
+      ['Event & Special', 'Check availability and requirements before building a route around limited quests.'],
+    ],
   },
-  {
-    name: 'Shrieking Legiana',
-    kind: 'Flying Wyvern',
-    element: 'Ice',
-    habitat: 'Hoarfrost Reach',
-    rank: 'Master Rank',
-    expansion: 'Iceborne',
-    icon: '/assets/monsters/legiana.webp',
-    rarity: 9,
-    weaknesses: { Fire: 3, Water: 1, Thunder: 2, Ice: 0, Dragon: 1 },
-    drops: ['Shrieking Legiana Shard', 'Legiana Hardclaw', 'Cryo Sac'],
-    quests: ['When the Mist Taketh You', 'The Iceborne Wyvern'],
-    notes: ['Bring ice resistance for aerial pressure.', 'Fire weapons are reliable in Master Rank.'],
+  Maps: {
+    eyebrow: 'New World atlas',
+    summary: 'Camps, elevation, environmental hazards and monster routes matter as much as raw travel distance.',
+    entries: [
+      ['Ancient Forest', 'Dense vertical routes, vines, ledges and multiple Rathalos-family territories.'],
+      ['Wildspire Waste', 'Open desert and marsh zones with strong opportunities for mounts and environmental control.'],
+      ['Coral Highlands', 'Vertical coral shelves, air currents and narrow passages reward camp preparation.'],
+      ['Rotten Vale', 'Effluvium and layered caverns demand resistance, recovery and route familiarity.'],
+      ["Elder's Recess", 'Crystal terrain, lava zones and late-game monsters concentrate high-rank farming routes.'],
+      ['Hoarfrost Reach', 'Cold management, deep snow and multi-level routes define Iceborne exploration.'],
+      ['Guiding Lands', 'Biome levels control monster availability and endgame augmentation materials.'],
+    ],
   },
-  {
-    name: 'Diablos',
-    kind: 'Flying Wyvern',
-    element: 'Raw',
-    habitat: 'Wildspire Waste',
-    rank: 'High Rank',
-    expansion: 'Base Game',
-    icon: '/assets/monsters/diablos.webp',
-    rarity: 6,
-    weaknesses: { Fire: 0, Water: 2, Thunder: 1, Ice: 3, Dragon: 2 },
-    drops: ['Diablos Ridge+', 'Diablos Fang', 'Blos Medulla'],
-    quests: ['Horned Tyrant Below the Sands', 'Well, That Diablos!'],
-    notes: ['Sonic bombs interrupt burrow attacks.', 'Guard or evade through charge chains.'],
+  Guides: {
+    eyebrow: 'Hunter training',
+    summary: 'Short operational guides should reduce preparation mistakes instead of prescribing a single meta build.',
+    entries: [
+      ['Before the hunt', 'Check element, status, key breakable parts, food, mantles and capture supplies.'],
+      ['During the hunt', 'Read enraged states, tenderize priority zones and use environmental openings intentionally.'],
+      ['Farming route', 'Choose investigations, target specific breaks and return only when the expected reward is worth it.'],
+      ['Multiplayer', 'Bring team-safe positioning, shared powders and a plan for carts rather than only more damage.'],
+    ],
   },
-  {
-    name: 'Kirin',
-    kind: 'Elder Dragon',
-    element: 'Thunder',
-    habitat: 'Coral Highlands',
-    rank: 'High Rank',
-    expansion: 'Base Game',
-    icon: '/assets/monsters/kirin.webp',
-    rarity: 7,
-    weaknesses: { Fire: 3, Water: 2, Thunder: 0, Ice: 2, Dragon: 1 },
-    drops: ['Kirin Hide+', 'Kirin Thunderhorn', 'Kirin Azure Horn'],
-    quests: ['Gone in a Flash', 'Thunderous Rumble in the Highlands'],
-    notes: ['Mind the glowing lightning lanes.', 'Fire weapons are reliable for horn breaks.'],
-  },
-]
+}
 
 const weapons: Weapon[] = [
   {
@@ -277,7 +267,7 @@ const databaseThemes: Record<
     bg: '#0e1828',
     image: '/assets/backgrounds/bg_1.jpg',
     featuredMonsterName: 'Shrieking Legiana',
-    featuredImage: '/assets/backgrounds/bg_5',
+    featuredImage: '/assets/backgrounds/bg_5.webp',
     featuredSummary:
       'Iceborne mode shifts the archive toward Master Rank hunts, frozen biomes and expansion gear.',
   },
@@ -285,13 +275,24 @@ const databaseThemes: Record<
 
 function App() {
   const [activeSlide, setActiveSlide] = useState(0)
-  const [isLoading, setIsLoading] = useState(true)
+  const [loadingPhase, setLoadingPhase] = useState<'active' | 'leaving' | 'hidden'>('active')
   const [query, setQuery] = useState('')
   const [filterKind, setFilterKind] = useState('All')
   const [filterExpansion, setFilterExpansion] = useState<ContentMode>('All')
   const [selectedMonster, setSelectedMonster] = useState<Monster | null>(null)
   const [databasePanel, setDatabasePanel] = useState<'monsters' | 'weapons' | null>(null)
   const [selectedWeaponName, setSelectedWeaponName] = useState(weapons[0].name)
+  const [activeReferenceCategory, setActiveReferenceCategory] = useState('Armor')
+  const [visibleMonsterCount, setVisibleMonsterCount] = useState(12)
+  const [activeSection, setActiveSection] = useState('home')
+  const [isPersistentNavVisible, setIsPersistentNavVisible] = useState(false)
+  const [huntList, setHuntList] = useState<string[]>(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem('mhw-hunt-list') ?? '[]') as string[]
+    } catch {
+      return []
+    }
+  })
   const currentSlide = slides[activeSlide]
   const featuredMonster = monsters[0]
   const databaseTheme = databaseThemes[filterExpansion]
@@ -304,16 +305,157 @@ function App() {
     filteredWeapons.find((weapon) => weapon.name === selectedWeaponName) ?? filteredWeapons[0] ?? weapons[0]
 
   useEffect(() => {
-    const loadingTimer = window.setTimeout(() => setIsLoading(false), 900)
+    const loadingLeaveTimer = window.setTimeout(() => setLoadingPhase('leaving'), 1050)
+    const loadingHideTimer = window.setTimeout(() => setLoadingPhase('hidden'), 1520)
     const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % slides.length)
     }, 6500)
 
     return () => {
-      window.clearTimeout(loadingTimer)
+      window.clearTimeout(loadingLeaveTimer)
+      window.clearTimeout(loadingHideTimer)
       window.clearInterval(timer)
     }
   }, [])
+
+  useEffect(() => {
+    if (loadingPhase !== 'hidden') return
+
+    const revealSelector = [
+      '.hero-editorial > *',
+      '.hero-nav',
+      '.sidebar > *',
+      '.feature-slider',
+      '.intro-copy > *',
+      '.home-detail-card',
+      '.game-info-card',
+      '.wiki-header > *',
+      '.database-toolbar',
+      '.category-card',
+      '.reference-panel > header',
+      '.reference-grid article',
+      '.featured-monster > div > *',
+      '.catalog-heading > *',
+      '.monster-catalog-card',
+      '.prototype-heading > *',
+      '.prototype-tabs',
+      '.filter-mobile-toggle',
+      '.archive-filters',
+      '.prototype-search',
+      '.result-summary > *',
+      '.prototype-result-card',
+      '.monster-hero-copy',
+      '.save-hunt',
+      '.field-summary',
+      '.weakness-panel',
+      '.monster-reference-grid > section',
+      '.planner-header > *',
+      '.preparation-list',
+      '.loadout-summary',
+      '.footer-inner > *',
+      '.modal-heading > *',
+      '.filter-panel',
+      '.result-card',
+      '.weapon-choice-list',
+      '.weapon-detail-card',
+      '.monster-profile > *',
+      '.weakness-grid > *',
+      '.monster-info-grid > *',
+    ].join(',')
+
+    const cardSelector = [
+      '.home-detail-card',
+      '.game-info-card',
+      '.database-toolbar',
+      '.category-card',
+      '.reference-grid article',
+      '.monster-catalog-card',
+      '.archive-filters',
+      '.prototype-search',
+      '.prototype-result-card',
+      '.field-summary',
+      '.weakness-panel',
+      '.monster-reference-grid > section',
+      '.preparation-list',
+      '.loadout-summary',
+      '.filter-panel',
+      '.result-card',
+      '.weapon-choice-list',
+      '.weapon-detail-card',
+      '.monster-profile > *',
+      '.weakness-grid > *',
+      '.monster-info-grid > *',
+    ].join(',')
+
+    const revealCleanupTimers = new Set<number>()
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+
+          const element = entry.target as HTMLElement
+          element.classList.add('is-revealed')
+          observer.unobserve(element)
+
+          const cleanupTimer = window.setTimeout(() => {
+            element.classList.remove('reveal-item', 'reveal-card', 'is-revealed')
+            element.style.removeProperty('--reveal-delay')
+            revealCleanupTimers.delete(cleanupTimer)
+          }, 1000)
+
+          revealCleanupTimers.add(cleanupTimer)
+        })
+      },
+      { rootMargin: '0px 0px -7% 0px', threshold: 0.08 },
+    )
+
+    const registerRevealElements = (root: ParentNode) => {
+      const elements = Array.from(root.querySelectorAll<HTMLElement>(revealSelector))
+
+      elements.forEach((element) => {
+        if (element.classList.contains('reveal-item')) return
+
+        const siblingIndex = element.parentElement
+          ? Array.from(element.parentElement.children).indexOf(element)
+          : 0
+
+        element.classList.add('reveal-item')
+        element.classList.toggle('reveal-card', element.matches(cardSelector))
+        element.style.setProperty('--reveal-delay', `${Math.min(siblingIndex * 55, 220)}ms`)
+        observer.observe(element)
+      })
+    }
+
+    registerRevealElements(document)
+
+    const mutationObserver = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement)) return
+
+          if (node.matches(revealSelector) && !node.classList.contains('reveal-item')) {
+            node.classList.add('reveal-item')
+            node.classList.toggle('reveal-card', node.matches(cardSelector))
+            node.style.setProperty('--reveal-delay', '0ms')
+            observer.observe(node)
+          }
+
+          registerRevealElements(node)
+        })
+      })
+    })
+
+    mutationObserver.observe(document.querySelector('.site') ?? document.body, {
+      childList: true,
+      subtree: true,
+    })
+
+    return () => {
+      revealCleanupTimers.forEach((timer) => window.clearTimeout(timer))
+      mutationObserver.disconnect()
+      observer.disconnect()
+    }
+  }, [loadingPhase])
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -338,6 +480,47 @@ function App() {
       document.body.style.overflow = previousOverflow
     }
   }, [selectedMonster, databasePanel])
+
+  useEffect(() => {
+    if (!selectedMonster && !databasePanel) return
+
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const closeButton = document.querySelector<HTMLButtonElement>('.monster-modal .modal-close')
+    closeButton?.focus()
+
+    return () => previouslyFocused?.focus()
+  }, [selectedMonster, databasePanel])
+
+  useEffect(() => {
+    window.localStorage.setItem('mhw-hunt-list', JSON.stringify(huntList))
+  }, [huntList])
+
+  useEffect(() => {
+    const sectionIds = ['home', 'general', 'reference', 'monsters', 'prototypes', 'sources']
+
+    const syncNavigation = () => {
+      setIsPersistentNavVisible(window.scrollY > window.innerHeight * 0.72)
+
+      let nextSection = 'home'
+      for (const sectionId of sectionIds) {
+        const section = document.getElementById(sectionId)
+        if (section && section.getBoundingClientRect().top <= 132) {
+          nextSection = sectionId
+        }
+      }
+
+      setActiveSection(nextSection)
+    }
+
+    syncNavigation()
+    window.addEventListener('scroll', syncNavigation, { passive: true })
+    window.addEventListener('resize', syncNavigation)
+
+    return () => {
+      window.removeEventListener('scroll', syncNavigation)
+      window.removeEventListener('resize', syncNavigation)
+    }
+  }, [])
 
   const homeStyle = useMemo(
     () =>
@@ -379,12 +562,31 @@ function App() {
 
   const setContentMode = (mode: ContentMode) => {
     setFilterExpansion(mode)
+    setVisibleMonsterCount(12)
 
     const firstWeaponInMode = weapons.find((weapon) => mode === 'All' || weapon.expansion === mode)
 
     if (firstWeaponInMode) {
       setSelectedWeaponName(firstWeaponInMode.name)
     }
+  }
+
+  const updateQuery = (value: string) => {
+    setQuery(value)
+    setVisibleMonsterCount(12)
+  }
+
+  const updateFilterKind = (value: string) => {
+    setFilterKind(value)
+    setVisibleMonsterCount(12)
+  }
+
+  const toggleHunt = (monsterId: string) => {
+    setHuntList((current) =>
+      current.includes(monsterId)
+        ? current.filter((savedId) => savedId !== monsterId)
+        : [...current, monsterId],
+    )
   }
 
   const filteredMonsters = monsters.filter((monster) => {
@@ -397,15 +599,63 @@ function App() {
 
     return matchesQuery && matchesKind && matchesExpansion
   })
+  const activeReference = referenceCollections[activeReferenceCategory]
 
   return (
-    <main className="site">
-      {isLoading && (
-        <div className="loading-screen" aria-label="Loading">
-          <img src="/assets/brand/mhw_world_logo.png" alt="" />
-          <span>Loading Hunter Notes</span>
+    <main
+      className={`site ${selectedMonster || databasePanel ? 'has-modal' : ''}`}
+      aria-busy={loadingPhase !== 'hidden'}
+    >
+      {loadingPhase !== 'hidden' && (
+        <div
+          className={`loading-screen is-${loadingPhase}`}
+          role="status"
+          aria-live="polite"
+          aria-label="Loading the Hunter Archive"
+        >
+          <div className="loading-grid" aria-hidden="true" />
+          <div className="loading-frame">
+            <span className="loading-kicker">Research Commission · Fifth Fleet</span>
+            <div className="loading-emblem" aria-hidden="true">
+              <img src="/assets/brand/mhw_world_logo.png" alt="" />
+            </div>
+            <div className="loading-status">
+              <HunterIcon name="database" size={18} />
+              <span>Preparing Hunter Notes</span>
+            </div>
+            <div className="loading-progress" aria-hidden="true"><i /></div>
+            <small>Synchronizing the New World field archive</small>
+          </div>
         </div>
       )}
+
+      <header className={`persistent-nav ${isPersistentNavVisible ? 'is-visible' : ''}`}>
+        <a className="persistent-brand" href="#hero" aria-label="Return to the Monster Hunter World hero">
+          <img src="/assets/brand/mhw_world_logo.png" alt="" />
+        </a>
+
+        <nav className="persistent-nav-links" aria-label="Section navigation">
+          {persistentNavItems.map((item) => {
+            const isActive = activeSection === item.section
+
+            return (
+              <a
+                href={item.href}
+                className={isActive ? 'is-active' : ''}
+                aria-current={isActive ? 'location' : undefined}
+                key={item.section}
+              >
+                {item.label}
+              </a>
+            )
+          })}
+        </nav>
+
+        <a className="persistent-hunts" href="#prototypes" aria-label={`${huntList.length} saved hunts`}>
+          <HunterIcon name="hunt" size={17} />
+          <span>{huntList.length}</span>
+        </a>
+      </header>
 
       <section className="hero-screen" id="hero" aria-label="Monster Hunter World hero">
         <div className="hero-slides">
@@ -424,19 +674,31 @@ function App() {
 
         <div className="hero-vignette" />
 
-        <img className="hero-main-logo" src="/assets/brand/mhw_world_logo.png" alt="Monster Hunter World" />
+        <header className="hero-topbar">
+          <a href="#hero" className="hero-brand" aria-label="Monster Hunter World archive home">
+            <img src="/assets/brand/mhw_world_logo.png" alt="Monster Hunter World" />
+          </a>
+          <span>Unofficial field archive</span>
+        </header>
+
+        <div className="hero-editorial">
+          <p>Research Commission · Fifth Fleet</p>
+          <h1>{currentSlide.title}</h1>
+          <p>{currentSlide.summary}</p>
+          <a href="#general">
+            Explore the archive
+            <ChevronRight size={18} aria-hidden="true" />
+          </a>
+        </div>
 
         <nav className="hero-nav" aria-label="Primary navigation">
           {navItems.map((item) => (
-            <a href={item === 'Home' ? '#home' : `#${item.toLowerCase()}`} key={item}>
-              {item}
+            <a href={item.href} key={item.label}>
+              {item.label}
             </a>
           ))}
         </nav>
 
-        <a className="scroll-cue" href="#home" aria-label="Go to home section">
-          <ChevronDown size={28} />
-        </a>
       </section>
 
       <section className="home-screen" id="home" style={homeStyle}>
@@ -458,7 +720,7 @@ function App() {
               placeholder="Search the wiki"
               aria-label="Search the wiki"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => updateQuery(event.target.value)}
             />
           </form>
 
@@ -472,13 +734,15 @@ function App() {
           </nav>
 
           <div className="sidebar-menu">
-            {sideMenu.map((item) => (
-              <button type="button" className="side-button" key={item.label}>
-                <span className="side-icon">{item.initial}</span>
-                <span>{item.label}</span>
-                <ChevronDown size={16} />
-              </button>
-            ))}
+            {sideMenu.map((item) => {
+              return (
+                <a href={item.href} className="side-button" key={item.label}>
+                  <span className="side-icon"><HunterIcon name={item.icon} size={17} /></span>
+                  <span>{item.label}</span>
+                  <ChevronDown size={16} />
+                </a>
+              )
+            })}
           </div>
         </aside>
 
@@ -671,7 +935,7 @@ function App() {
                 type="search"
                 placeholder="Search monsters, weapons, armor, materials or quests"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => updateQuery(event.target.value)}
               />
             </div>
 
@@ -693,16 +957,28 @@ function App() {
           </div>
 
           <div className="category-grid" aria-label="Wiki categories">
-            {categories.map(([title, description]) => {
+            {categories.map(([title, description, icon]) => {
               const panel: 'monsters' | 'weapons' | null =
                 title === 'Monsters' ? 'monsters' : title === 'Weapons' ? 'weapons' : null
 
               return (
                 <button
                   type="button"
-                  className={`category-card ${panel && databasePanel === panel ? 'is-active' : ''}`}
+                  className={`category-card ${
+                    (panel && databasePanel === panel) || (!panel && activeReferenceCategory === title)
+                      ? 'is-active'
+                      : ''
+                  }`}
                   key={title}
                   onClick={() => {
+                    if (!panel) {
+                      setActiveReferenceCategory(title)
+                      window.requestAnimationFrame(() =>
+                        document.getElementById('reference')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+                      )
+                      return
+                    }
+
                     if (panel === 'weapons') {
                       setSelectedWeaponName(filteredWeapons[0]?.name ?? weapons[0].name)
                     }
@@ -710,13 +986,32 @@ function App() {
                     setDatabasePanel(panel)
                   }}
                 >
-                  <span>{title.charAt(0)}</span>
+                  <span><HunterIcon name={icon} size={22} /></span>
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </button>
               )
             })}
           </div>
+
+          <section className="reference-panel" id="reference" aria-labelledby="reference-title">
+            <header>
+              <p className="breadcrumb">Hunter Database &gt; {activeReferenceCategory}</p>
+              <span>{activeReference.eyebrow}</span>
+              <h2 id="reference-title">{activeReferenceCategory}</h2>
+              <p>{activeReference.summary}</p>
+            </header>
+
+            <div className="reference-grid">
+              {activeReference.entries.map(([title, description], index) => (
+                <article key={title}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
 
           <button
             type="button"
@@ -739,27 +1034,123 @@ function App() {
             </div>
           </button>
 
+          <section className="monster-catalog" id="monsters" aria-labelledby="monster-catalog-title">
+            <div className="catalog-heading">
+              <div>
+                <p className="breadcrumb">Hunter Database &gt; Large Monsters</p>
+                <h2 id="monster-catalog-title">Monster Field Guide</h2>
+                <p>
+                  {filteredMonsters.length} of {monsters.length} records · {huntList.length} saved for a hunt
+                </p>
+              </div>
+
+              <label className="catalog-filter">
+                Classification
+                <select value={filterKind} onChange={(event) => updateFilterKind(event.target.value)}>
+                  {monsterKinds.map((kind) => (
+                    <option key={kind}>{kind}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {filteredMonsters.length > 0 ? (
+              <div className="monster-catalog-grid">
+                {filteredMonsters.slice(0, visibleMonsterCount).map((monster) => {
+                  const isSaved = huntList.includes(monster.id)
+
+                  return (
+                    <article className="monster-catalog-card" key={monster.id}>
+                      <button
+                        type="button"
+                        className="monster-card-main"
+                        onClick={() => setSelectedMonster(monster)}
+                        aria-label={`Open ${monster.name} field guide`}
+                      >
+                        <span className="monster-card-art" style={getMonsterVisualStyle(monster)}>
+                          <img src={monster.image} alt={monster.name} loading="lazy" />
+                          <span>{monster.expansion}</span>
+                        </span>
+                        <span className="monster-card-copy">
+                          <small>{monster.kind}</small>
+                          <strong>{monster.name}</strong>
+                          <span>{monster.habitat}</span>
+                          <span className="monster-matchup">Best matchup · {Object.keys(monster.weaknesses)[0]}</span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`hunt-toggle ${isSaved ? 'is-saved' : ''}`}
+                        onClick={() => toggleHunt(monster.id)}
+                        aria-pressed={isSaved}
+                        aria-label={`${isSaved ? 'Remove' : 'Add'} ${monster.name} ${isSaved ? 'from' : 'to'} hunt list`}
+                      >
+                        {isSaved ? <Check size={17} /> : <HunterIcon name="hunt" size={18} />}
+                        {isSaved ? 'Hunt saved' : 'Plan hunt'}
+                      </button>
+                    </article>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="catalog-empty" role="status">
+                <strong>No field reports found.</strong>
+                <span>Try another name, habitat, classification or content mode.</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateQuery('')
+                    updateFilterKind('All')
+                    setContentMode('All')
+                  }}
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+
+            {visibleMonsterCount < filteredMonsters.length && (
+              <button
+                type="button"
+                className="load-more-monsters"
+                onClick={() => setVisibleMonsterCount((current) => current + 12)}
+              >
+                Load 12 more records
+              </button>
+            )}
+          </section>
+
         </div>
       </section>
 
-      <footer className="site-footer" style={homeStyle}>
+      <PrototypeLab />
+
+      <footer className="site-footer" id="sources" style={homeStyle}>
         <div className="footer-inner">
           <div className="footer-brand">
             <img src="/assets/brand/mhw_world_logo.png" alt="Monster Hunter World" />
-            <p>Fan wiki prototype built for structured research, fast lookup and hunt preparation.</p>
+            <p>Unofficial fan wiki built for structured research, fast lookup and hunt preparation.</p>
           </div>
 
           <nav className="footer-nav" aria-label="Footer navigation">
             <a href="#hero">Hero</a>
             <a href="#home">Home</a>
             <a href="#general">Database</a>
-            <a href="#general">Monsters</a>
-            <a href="#general">Equipment</a>
+            <a href="#monsters">Monsters</a>
+            <a href="#reference">Equipment</a>
+            <a href="#prototypes">Hunt Planner</a>
           </nav>
 
           <div className="footer-meta">
             <span>Research Commission Archive</span>
-            <span>Monster Hunter belongs to Capcom.</span>
+            <span>
+              Data references: <a href="https://mhw-db.com" target="_blank" rel="noreferrer">MHW DB</a> · Renders:{' '}
+              <a href="https://monsterhunter.fandom.com/wiki/Category:MHWI_Monster_Renders" target="_blank" rel="noreferrer">
+                Monster Hunter Wiki community
+              </a>
+            </span>
+            <span>Monster Hunter and all related assets belong to Capcom. This project is not affiliated with Capcom.</span>
           </div>
         </div>
       </footer>
@@ -801,10 +1192,10 @@ function App() {
                     <h3>Monster Filters</h3>
                     <label>
                       Type
-                      <select value={filterKind} onChange={(event) => setFilterKind(event.target.value)}>
-                        <option>All</option>
-                        <option>Flying Wyvern</option>
-                        <option>Elder Dragon</option>
+                      <select value={filterKind} onChange={(event) => updateFilterKind(event.target.value)}>
+                        {monsterKinds.map((kind) => (
+                          <option key={kind}>{kind}</option>
+                        ))}
                       </select>
                     </label>
                     <label>
@@ -833,13 +1224,14 @@ function App() {
                       <button
                         type="button"
                         className="result-card"
+                        style={getMonsterVisualStyle(monster)}
                         key={monster.name}
                         onClick={() => {
                           setDatabasePanel(null)
                           setSelectedMonster(monster)
                         }}
                       >
-                        <img src={monster.icon} alt="" />
+                        <img src={monster.image} alt="" loading="lazy" decoding="async" />
                         <div>
                           <p className="breadcrumb">Home &gt; Monsters &gt; {monster.kind}</p>
                           <h3>{monster.name}</h3>
@@ -930,15 +1322,29 @@ function App() {
             </button>
 
             <div className="monster-profile">
-              <div className="monster-art-card">
-                <img src={selectedMonster.icon} alt={`${selectedMonster.name} icon`} />
+              <div className="monster-art-card" style={getMonsterVisualStyle(selectedMonster)}>
+                <img src={selectedMonster.image} alt={`${selectedMonster.name} render`} />
+                <span className="monster-scene-label">
+                  <HunterIcon name="map" size={15} />
+                  {selectedMonster.habitat.split(' / ')[0]}
+                </span>
               </div>
               <div>
                 <p className="breadcrumb">Home &gt; Monsters &gt; {selectedMonster.kind}</p>
                 <h2 id="monster-title">{selectedMonster.name}</h2>
-                <p>
-                  {selectedMonster.kind} found in {selectedMonster.habitat}.
-                </p>
+                <p>{selectedMonster.description}</p>
+                <div className="monster-profile-actions">
+                  <span>{selectedMonster.rank}</span>
+                  <span>Threat {'★'.repeat(selectedMonster.threat)}</span>
+                  <button
+                    type="button"
+                    className={huntList.includes(selectedMonster.id) ? 'is-saved' : ''}
+                    onClick={() => toggleHunt(selectedMonster.id)}
+                  >
+                    {huntList.includes(selectedMonster.id) ? <Check size={17} /> : <HunterIcon name="hunt" size={18} />}
+                    {huntList.includes(selectedMonster.id) ? 'Hunt saved' : 'Add to hunt list'}
+                  </button>
+                </div>
               </div>
             </div>
 
